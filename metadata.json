@@ -1,0 +1,6 @@
+{
+  "name": "Thrill Blazers",
+  "description": "Thrill Blazers - Adventure treks, Himalayan expeditions, biking tours, TBH Club, and customized travel across India and Thailand.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
