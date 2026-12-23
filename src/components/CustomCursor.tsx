@@ -53,7 +53,7 @@ export const CustomCursor: React.FC = () => {
     <div
       ref={dotRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full hidden md:block"
+      className="fixed top-0 left-0 pointer-events-none z-[10000] rounded-full hidden md:block"
       style={{
         opacity: visible ? 1 : 0,
         width: `${size}px`,

@@ -1,166 +1,140 @@
-import React from 'react';
-import { Award, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
-import { BRAND_CONTACT } from '../data/brandData';
+import React, { useEffect, useRef } from 'react';
 import { ASSETS } from '../data/trips';
+import { BRAND_CONTACT } from '../data/brandData';
 import { useApp } from '../context/AppContext';
+
+const FOOTER_VIDEO_SRC =
+  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260928_144832_2b6b23aa-4416-4fcb-9df4-132349c59edc.mp4';
+
+const FOOTER_NAV_ITEMS = [
+  { label: 'Treks & Tours', to: '/treks-tours' },
+  { label: 'Tours', to: '/tours' },
+  { label: 'Activities', to: '/activities' },
+  { label: 'Customize Thrill', to: '/customize-thrill' },
+  { label: 'TBH Club', to: '/tbh-club' },
+  { label: 'About Us', to: '/about-us' },
+  { label: 'Thrill Diaries', to: '/thrill-diaries' },
+  { label: 'Contact', to: '/contact' },
+];
 
 export const Footer: React.FC = () => {
   const { navigate } = useApp();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const currentYear = new Date().getFullYear();
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.removeAttribute('autoplay');
+      video.pause();
+      return;
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              video.play().catch(() => {
+                // Ignore browser autoplay promise rejections
+              });
+            } else {
+              video.pause();
+            }
+          }
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(video);
+      return () => observer.disconnect();
+    }
+  }, []);
 
   return (
-    <footer className="bg-[#1d1a1c] text-[#e7ddd8] border-t border-white/10">
-      <div
-        className="py-16"
-        style={{
-          paddingLeft: 'clamp(20px, 9.5vw, 170px)',
-          paddingRight: 'clamp(20px, 9.5vw, 170px)',
-        }}
+    <footer className="meridian-footer" aria-label="Thrill Blazers Footer">
+      {/* Background Video FIRST in DOM, visual order: 2 below content */}
+      <video
+        ref={videoRef}
+        className="meridian-footer__video"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
+        disablePictureInPicture
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-          {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="inline-block bg-white/95 rounded-[10px] px-3.5 py-2 shadow-sm"
-            >
-              <img
-                src={ASSETS.logo}
-                alt="Thrill Blazers Logo"
-                className="h-9 w-auto object-contain"
-              />
-            </button>
-            <p className="text-sm leading-relaxed text-[#c6b9b4]">
-              Thrill Blazers tries to make sure that travelers can get the real essence of the
-              natural beauty of Mother Nature. We at THRILL BLAZERS believe in building a strong
-              relationship with our clients by maintaining transparency with respect to quality
-              service as well as safety.
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#f7d9c6]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#f39419]" />
-                ISO 9001:2015 Certified
-              </span>
-              <span className="text-white/25">·</span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Award className="w-4 h-4 text-[#f39419]" />
-                ATOAI Allied Registered
-              </span>
-            </div>
-          </div>
+        <source src={FOOTER_VIDEO_SRC} type="video/mp4" />
+      </video>
 
-          {/* Explore Links */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-serif-gilda text-lg text-[#f7d9c6]">Explore</h3>
-            <ul className="space-y-2.5 text-sm text-[#c6b9b4]">
-              {[
-                { label: 'Treks & Tours', to: '/treks-tours' },
-                { label: 'Tours', to: '/tours' },
-                { label: 'Activities', to: '/activities' },
-                { label: 'Customize Thrill', to: '/customize-thrill' },
-                { label: 'TBH Club', to: '/tbh-club' },
-                { label: 'Thrill Diaries', to: '/thrill-diaries' },
-                { label: 'Travel Agent?', to: '/travel-agent' },
-              ].map((item) => (
-                <li key={item.to}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(item.to)}
-                    className="hover:text-[#f39419] transition-colors text-left"
-                  >
-                    {item.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-serif-gilda text-lg text-[#f7d9c6]">Support</h3>
-            <ul className="space-y-2.5 text-sm text-[#c6b9b4]">
-              {[
-                { label: 'About Us', to: '/about-us' },
-                { label: 'Why Thrillblazers?', to: '/why-thrillblazers' },
-                { label: 'Contact', to: '/contact' },
-                { label: 'FAQs', to: '/faqs' },
-                { label: 'Refund & Cancellation Policy', to: '/refund-cancellation-policy' },
-                { label: 'Privacy and Cookies', to: '/privacy-and-cookies' },
-                { label: 'Terms Of Service', to: '/terms-of-service' },
-                { label: 'General Terms & Conditions', to: '/general-terms-conditions' },
-              ].map((item) => (
-                <li key={item.to}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(item.to)}
-                    className="hover:text-[#f39419] transition-colors text-left"
-                  >
-                    {item.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Connect With Us */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-serif-gilda text-lg text-[#f7d9c6]">Connect With Us</h3>
-            <div className="space-y-3 text-sm text-[#c6b9b4]">
-              <p className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#f39419] shrink-0 mt-1" />
-                <span>{BRAND_CONTACT.address}</span>
-              </p>
-              <a
-                href={`mailto:${BRAND_CONTACT.email}`}
-                className="flex items-center gap-2.5 hover:text-[#f39419] transition-colors"
-              >
-                <Mail className="w-4 h-4 text-[#f39419] shrink-0" />
-                <span>{BRAND_CONTACT.email}</span>
-              </a>
-              <a
-                href="tel:+919624724796"
-                className="flex items-center gap-2.5 hover:text-[#f39419] transition-colors tabular-nums"
-              >
-                <Phone className="w-4 h-4 text-[#f39419] shrink-0" />
-                <span>{BRAND_CONTACT.phone}</span>
-              </a>
-            </div>
-
-            <div className="pt-2 flex items-center gap-4 text-xs font-semibold text-[#f7d9c6]">
-              <a
-                href={BRAND_CONTACT.socials.facebook}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#f39419] transition-colors"
-              >
-                Facebook
-              </a>
-              <span className="text-white/25">/</span>
-              <a
-                href={BRAND_CONTACT.socials.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#f39419] transition-colors"
-              >
-                Instagram
-              </a>
-              <span className="text-white/25">/</span>
-              <a
-                href={BRAND_CONTACT.socials.youtube}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#f39419] transition-colors"
-              >
-                YouTube
-              </a>
-            </div>
-          </div>
+      {/* Content Block SECOND in DOM, visual order: 1 at top */}
+      <div className="meridian-footer__content">
+        {/* Official Thrill Blazers Logo Lockup */}
+        <div className="meridian-footer__logo-wrap">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="meridian-footer__logo-btn"
+            aria-label="Thrill Blazers home"
+          >
+            <img
+              src={ASSETS.logo}
+              alt="Thrill Blazers — Explore the Unknown"
+              className="meridian-footer__logo"
+            />
+          </button>
         </div>
 
-        <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9b8f8b]">
-          <p>Copyrights © 2026 Thrill Blazers. All rights reserved.</p>
-          <p>Vadodara, Gujarat, India · Adventure Partner: Decathlon</p>
+        {/* Single-line Tagline */}
+        <p className="meridian-footer__tagline">
+          The scenic route to explore the unknown. Certified Himalayan treks, biking tours, and
+          adventures from Vadodara to the peaks.
+        </p>
+
+        {/* (d) 8-Item Dotted Navigation (4x2 on tablet, 2x4 on mobile) */}
+        <nav className="meridian-footer__nav" aria-label="Footer">
+          <ul>
+            {FOOTER_NAV_ITEMS.map((item) => (
+              <li key={item.to}>
+                <button type="button" onClick={() => navigate(item.to)}>
+                  {item.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Quiet Policy & Contact Strip */}
+        <div className="meridian-footer__legal">
+          <button type="button" onClick={() => navigate('/refund-cancellation-policy')}>
+            Refund Policy
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => navigate('/privacy-and-cookies')}>
+            Privacy &amp; Cookies
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => navigate('/terms-of-service')}>
+            Terms of Service
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => navigate('/general-terms-conditions')}>
+            General Terms
+          </button>
+          <span aria-hidden="true">·</span>
+          <a href={`mailto:${BRAND_CONTACT.email}`}>{BRAND_CONTACT.email}</a>
+          <span aria-hidden="true">·</span>
+          <a href="tel:+919624724796">{BRAND_CONTACT.phone}</a>
         </div>
+
+        {/* (e) Copyright */}
+        <p className="meridian-footer__copy">
+          © <span>{currentYear}</span> Thrill Blazers · ISO 9001:2015 &amp; ATOAI Registered ·
+          Vadodara, Gujarat.
+        </p>
       </div>
     </footer>
   );

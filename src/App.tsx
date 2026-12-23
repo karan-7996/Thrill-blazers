@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
+import { WildPreloader } from './components/WildPreloader';
 import { HomePage } from './pages/HomePage';
 import { ListingPage } from './pages/ListingPage';
 import { TripDetailPage } from './pages/TripDetailPage';
@@ -101,10 +102,14 @@ const AppShell: React.FC = () => {
   const { toast } = useApp();
   const [detailOpen, setDetailOpen] = useState(false);
   const [closeSignal, setCloseSignal] = useState(0);
+  const [showPreloader, setShowPreloader] = useState(true);
 
   return (
     <div className="min-h-screen flex flex-col text-[#1d1a1c]">
       <CustomCursor />
+      {showPreloader && (
+        <WildPreloader onComplete={() => setShowPreloader(false)} />
+      )}
       <Navbar
         forceSolid={detailOpen}
         onLogoClick={() => setCloseSignal((s) => s + 1)}
